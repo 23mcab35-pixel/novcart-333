@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA STORE</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"><style>
+body{background:linear-gradient(135deg,#020617,#0f172a);color:#fff}
+.navbar{background:#020617}
+.brand{font-size:26px;font-weight:bold;color:#38bdf8}
+.card{background:#0f172a;border-radius:18px;padding:12px;border:none;box-shadow:0 6px 20px rgba(0,0,0,0.5);transition:0.3s}
+.card:hover{transform:translateY(-8px) scale(1.02)}
+.product-img{width:100%;height:220px;object-fit:cover;border-radius:12px}
+.title{font-size:18px;font-weight:600;color:#fff;margin-top:10px}
+.price{color:#22c55e;font-size:18px;font-weight:bold}
+.btn-main{background:#22c55e;border:none;color:#000;font-weight:bold;border-radius:10px}
+.btn-main:hover{background:#16a34a}
+.cart-box{background:#020617;padding:20px;border-radius:15px}
+.qty-btn{width:35px;height:35px}
+</style></head><body><nav class="navbar p-3">
+<div class="container d-flex justify-content-between">
+<span class="brand">NOVA STORE</span>
+<input id="search" class="form-control w-50" placeholder="Search products...">
+<button class="btn btn-outline-light" onclick="showPage('cart')">
+<i class="bi bi-cart"></i> (<span id="count">0</span>)
+</button>
+</div>
+</nav><div class="container text-center mt-4">
+<button class="btn btn-outline-light m-1" onclick="filter('all')">All</button>
+<button class="btn btn-outline-light m-1" onclick="filter('tech')">Tech</button>
+<button class="btn btn-outline-light m-1" onclick="filter('fashion')">Fashion</button>
+<button class="btn btn-outline-light m-1" onclick="filter('accessories')">Accessories</button>
+</div><div class="container mt-4" id="home">
+<div class="row" id="products"></div>
+</div><div class="container d-none" id="cart">
+<div class="cart-box">
+<h3>🛒 Your Cart</h3>
+<div id="cartItems"></div>
+<h4 class="mt-3">Total: ₹<span id="total"></span></h4>
+<button class="btn btn-success w-100 mt-2" onclick="showPage('checkout')">Checkout</button>
+<button class="btn btn-secondary w-100 mt-2" onclick="showPage('home')">Back</button>
+</div>
+</div><div class="container d-none" id="checkout">
+<div class="cart-box">
+<h3>Checkout</h3>
+<input class="form-control mb-2" placeholder="Name">
+<input class="form-control mb-2" placeholder="Address">
+<select class="form-control mb-2">
+<option>UPI</option>
+<option>Card</option>
+<option>Cash on Delivery</option>
+</select>
+<button class="btn btn-main w-100" onclick="order()">Place Order</button>
+</div>
+</div><script>
+
+const data=[
+{ id:1,name:"Smartphone",price:70000,cat:"tech",img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80"},
+{ id:2,name:"Laptop",price:90000,cat:"tech",img:"https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80"},
+{ id:3,name:"Headphones",price:3000,cat:"tech",img:"https://images.unsplash.com/photo-1585386959984-a4155224a1ad?auto=format&fit=crop&w=600&q=80"},
+{ id:4,name:"Smart Watch",price:6000,cat:"tech",img:"https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?auto=format&fit=crop&w=600&q=80"},
+{ id:5,name:"T-Shirt",price:999,cat:"fashion",img:"https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=600&q=80"},
+{ id:6,name:"Shoes",price:2500,cat:"fashion",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80"},
+{ id:7,name:"Backpack",price:1500,cat:"accessories",img:"https://images.unsplash.com/photo-1509762774605-f07235a08f1f?auto=format&fit=crop&w=600&q=80"},
+{ id:8,name:"Sunglasses",price:1200,cat:"accessories",img:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=600&q=80"}
+];
+
+let cart=JSON.parse(localStorage.getItem('cart'))||[];
+
+function render(list=data){
+products.innerHTML=list.map(p=>`
+<div class='col-md-3 mb-4'>
+<div class='card'>
+<img src='${p.img}' class='product-img'>
+<div class='title text-center'>${p.name}</div>
+<div class='price text-center'>₹${p.price}</div>
+<button class='btn btn-main w-100 mt-2' onclick='add(${p.id})'>Add to Cart</button>
+</div></div>`).join('');
+}
+
+function add(id){
+let item=data.find(x=>x.id==id);
+let exist=cart.find(x=>x.id==id);
+if(exist)exist.qty++; else cart.push({...item,qty:1});
+update(); save();
+}
+
+function save(){localStorage.setItem('cart',JSON.stringify(cart));}
+
+function update(){
+count.innerText=cart.reduce((a,b)=>a+b.qty,0);
+total.innerText=cart.reduce((a,b)=>a+b.price*b.qty,0);
+}
+
+function showPage(p){
+['home','cart','checkout'].forEach(x=>document.getElementById(x).classList.add('d-none'));
+document.getElementById(p).classList.remove('d-none');
+if(p==='cart')loadCart();
+}
+
+function loadCart(){
+cartItems.innerHTML=cart.map((c,i)=>`
+<div class='d-flex justify-content-between align-items-center mb-2'>
+<span>${c.name} (₹${c.price})</span>
+<div>
+<button class='btn btn-danger btn-sm qty-btn' onclick='dec(${i})'>-</button>
+<button class='btn btn-success btn-sm qty-btn' onclick='inc(${i})'>+</button>
+</div>
+</div>`).join('') || 'Cart Empty';
+update();
+}
+
+function inc(i){cart[i].qty++; save(); loadCart();}
+function dec(i){cart[i].qty--; if(cart[i].qty<=0)cart.splice(i,1); save(); loadCart();}
+
+function order(){alert('Order Placed Successfully'); cart=[]; save(); location.reload();}
+
+function filter(cat){
+if(cat==='all')render(); else render(data.filter(p=>p.cat===cat));
+}
+
+search.addEventListener('keyup',()=>{
+let val=search.value.toLowerCase();
+render(data.filter(p=>p.name.toLowerCase().includes(val)));
+});
+
+render(); update();
+
+</script></body>
+</html>
